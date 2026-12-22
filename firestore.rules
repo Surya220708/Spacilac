@@ -1,0 +1,432 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'saisuryatej2025@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidWorkspace(data) {
+      return data.workspaceId == 'spacilac-in';
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'territoryHq', 'division', 'workspaceId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'territoryHq', 'division', 'employeeCode', 'photoURL', 'workspaceId', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['RM', 'ASM', 'MR']
+        && data.territoryHq is string && data.territoryHq.size() >= 1 && data.territoryHq.size() <= 80
+        && data.division is string && data.division.size() >= 1 && data.division.size() <= 80
+        && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 40))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && isValidWorkspace(data);
+    }
+
+    function isValidFieldRep(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'name', 'role', 'hq', 'zone', 'beat', 'status', 'lat', 'lng', 'callsCompleted', 'callsTarget', 'dwellMin', 'speedKmh', 'battery', 'gpsVerified', 'mockGpsAlert', 'lastCallDoctor', 'lastCallTime', 'monthlyTargetL', 'monthlyAchievedL', 'fieldScore', 'tier', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'name', 'role', 'hq', 'zone', 'beat', 'status', 'lat', 'lng', 'callsCompleted', 'callsTarget', 'dwellMin', 'speedKmh', 'battery', 'gpsVerified', 'mockGpsAlert', 'lastCallDoctor', 'lastCallTime', 'monthlyTargetL', 'monthlyAchievedL', 'fieldScore', 'tier', 'updatedByUid', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.role in ['MR', 'ASM']
+        && data.hq is string && data.hq.size() <= 80
+        && data.zone in ['Northeast', 'West', 'North', 'South', 'East']
+        && data.beat is string && data.beat.size() <= 120
+        && data.status in ['In Call', 'On Field', 'In Transit', 'Break', 'On Leave']
+        && data.lat is number && data.lat >= 6 && data.lat <= 38
+        && data.lng is number && data.lng >= 68 && data.lng <= 98
+        && data.callsCompleted is int && data.callsCompleted >= 0 && data.callsCompleted <= 50
+        && data.callsTarget is int && data.callsTarget >= 1 && data.callsTarget <= 50
+        && data.dwellMin is int && data.dwellMin >= 0 && data.dwellMin <= 600
+        && data.speedKmh is number && data.speedKmh >= 0 && data.speedKmh <= 180
+        && data.battery is int && data.battery >= 0 && data.battery <= 100
+        && data.gpsVerified is bool
+        && data.mockGpsAlert is bool
+        && data.lastCallDoctor is string && data.lastCallDoctor.size() <= 100
+        && data.lastCallTime is string && data.lastCallTime.size() <= 40
+        && data.monthlyTargetL is number && data.monthlyTargetL >= 0 && data.monthlyTargetL <= 500
+        && data.monthlyAchievedL is number && data.monthlyAchievedL >= 0 && data.monthlyAchievedL <= 500
+        && data.fieldScore is number && data.fieldScore >= 0 && data.fieldScore <= 100
+        && data.tier in ['Gold Elite', 'Gold Tier', 'Silver Tier', 'Bronze Tier']
+        && (!('updatedByUid' in data) || (data.updatedByUid is string && data.updatedByUid.size() <= 128));
+    }
+
+    function isValidDoctor(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'name', 'specialty', 'clinic', 'city', 'hq', 'beat', 'category', 'focusBrand', 'monthlyCallsDone', 'monthlyCallsTarget', 'annualPacksDispensed', 'annualQuota', 'lastVisitDate', 'daysIdle', 'riskLevel', 'competitorThreat', 'lastCallNote', 'keyTalkingPoints', 'assignedRepId', 'assignedRepName', 'lat', 'lng', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'name', 'specialty', 'clinic', 'city', 'hq', 'beat', 'category', 'focusBrand', 'monthlyCallsDone', 'monthlyCallsTarget', 'annualPacksDispensed', 'annualQuota', 'lastVisitDate', 'daysIdle', 'riskLevel', 'competitorThreat', 'lastCallNote', 'keyTalkingPoints', 'assignedRepId', 'assignedRepName', 'lat', 'lng', 'createdByUid', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.specialty is string && data.specialty.size() <= 60
+        && data.clinic is string && data.clinic.size() <= 120
+        && data.city is string && data.city.size() <= 60
+        && data.hq is string && data.hq.size() <= 80
+        && data.beat is string && data.beat.size() <= 100
+        && data.category in ['Core A+', 'Core A', 'Non-Core']
+        && data.focusBrand is string && data.focusBrand.size() <= 60
+        && data.monthlyCallsDone is int && data.monthlyCallsDone >= 0 && data.monthlyCallsDone <= 30
+        && data.monthlyCallsTarget is int && data.monthlyCallsTarget >= 1 && data.monthlyCallsTarget <= 30
+        && data.annualPacksDispensed is int && data.annualPacksDispensed >= 0 && data.annualPacksDispensed <= 12
+        && data.annualQuota is int && data.annualQuota == 12
+        && data.lastVisitDate is string && data.lastVisitDate.size() <= 40
+        && data.daysIdle is int && data.daysIdle >= 0 && data.daysIdle <= 365
+        && data.riskLevel in ['Low', 'Medium', 'High']
+        && data.competitorThreat is string && data.competitorThreat.size() <= 120
+        && data.lastCallNote is string && data.lastCallNote.size() <= 400
+        && data.keyTalkingPoints is string && data.keyTalkingPoints.size() <= 400
+        && data.assignedRepId is string && data.assignedRepId.size() <= 64
+        && data.assignedRepName is string && data.assignedRepName.size() <= 100
+        && data.lat is number && data.lat >= 6 && data.lat <= 38
+        && data.lng is number && data.lng >= 68 && data.lng <= 98
+        && (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid.size() <= 128));
+    }
+
+    function isValidDcr(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'repId', 'repName', 'hq', 'beat', 'doctorId', 'doctorName', 'clinic', 'specialty', 'brandsDetailed', 'samplesDispensed', 'sampleBrand', 'transcript', 'language', 'dwellMin', 'gpsVerified', 'status', 'followUpNote', 'followUpDate', 'createdByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'repId', 'repName', 'hq', 'beat', 'doctorId', 'doctorName', 'clinic', 'specialty', 'brandsDetailed', 'samplesDispensed', 'sampleBrand', 'transcript', 'language', 'dwellMin', 'gpsVerified', 'status', 'followUpNote', 'followUpDate', 'managerNote', 'createdByUid', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.repId is string && data.repId.size() <= 64
+        && data.repName is string && data.repName.size() <= 100
+        && data.hq is string && data.hq.size() <= 80
+        && data.beat is string && data.beat.size() <= 100
+        && data.doctorId is string && data.doctorId.size() <= 64
+        && data.doctorName is string && data.doctorName.size() <= 100
+        && data.clinic is string && data.clinic.size() <= 120
+        && data.specialty is string && data.specialty.size() <= 60
+        && data.brandsDetailed is list && data.brandsDetailed.size() >= 1 && data.brandsDetailed.size() <= 6 && data.brandsDetailed[0] is string
+        && data.samplesDispensed is int && data.samplesDispensed >= 0 && data.samplesDispensed <= 12
+        && data.sampleBrand is string && data.sampleBrand.size() <= 60
+        && data.transcript is string && data.transcript.size() <= 1000
+        && data.language in ['English / Hinglish', 'Hindi', 'Assamese']
+        && data.dwellMin is int && data.dwellMin >= 0 && data.dwellMin <= 240
+        && data.gpsVerified is bool
+        && data.status in ['Pending', 'Approved', 'Query']
+        && data.followUpNote is string && data.followUpNote.size() <= 240
+        && data.followUpDate is string && data.followUpDate.size() <= 40
+        && (!('managerNote' in data) || (data.managerNote is string && data.managerNote.size() <= 240))
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    function isValidComplianceLog(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'type', 'doctorName', 'brand', 'repName', 'hq', 'attemptedPacks', 'currentPacks', 'message', 'createdByUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'type', 'doctorName', 'brand', 'repName', 'hq', 'attemptedPacks', 'currentPacks', 'message', 'createdByUid', 'createdAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.type in ['Hard-Stop Intercept', 'Warning', 'Consent Share', 'Audit Export', 'Joint Visit Scheduled']
+        && data.doctorName is string && data.doctorName.size() <= 100
+        && data.brand is string && data.brand.size() <= 80
+        && data.repName is string && data.repName.size() <= 100
+        && data.hq is string && data.hq.size() <= 80
+        && data.attemptedPacks is int && data.attemptedPacks >= 0 && data.attemptedPacks <= 100
+        && data.currentPacks is int && data.currentPacks >= 0 && data.currentPacks <= 100
+        && data.message is string && data.message.size() <= 400
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    function isValidTourPlan(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'repId', 'repName', 'hq', 'dateRange', 'beat', 'travelClass', 'type', 'status', 'distanceKm', 'estimatedExpense', 'doctorsPlanned', 'notes', 'createdByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'repId', 'repName', 'hq', 'dateRange', 'beat', 'travelClass', 'type', 'status', 'distanceKm', 'estimatedExpense', 'doctorsPlanned', 'notes', 'createdByUid', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.repId is string && data.repId.size() <= 64
+        && data.repName is string && data.repName.size() <= 100
+        && data.hq is string && data.hq.size() <= 80
+        && data.dateRange is string && data.dateRange.size() <= 60
+        && data.beat is string && data.beat.size() <= 120
+        && data.travelClass in ['HQ Allowance', 'Ex-HQ Allowance', 'Outstation Allowance']
+        && data.type in ['Monthly Plan', 'Deviation Request']
+        && data.status in ['Pending', 'Approved', 'Revision Requested']
+        && data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 2000
+        && data.estimatedExpense is number && data.estimatedExpense >= 0 && data.estimatedExpense <= 100000
+        && data.doctorsPlanned is int && data.doctorsPlanned >= 0 && data.doctorsPlanned <= 100
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    function isValidRcpaAudit(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'chemistName', 'city', 'hq', 'beat', 'repName', 'auditedBrands', 'spacilacShare', 'topCompetitor', 'competitorShare', 'invoiceNo', 'invoiceTotal', 'stockistMatchPct', 'stockistName', 'verificationMethod', 'auditDate', 'lat', 'lng', 'createdByUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'chemistName', 'city', 'hq', 'beat', 'repName', 'auditedBrands', 'spacilacShare', 'topCompetitor', 'competitorShare', 'invoiceNo', 'invoiceTotal', 'stockistMatchPct', 'stockistName', 'verificationMethod', 'auditDate', 'lat', 'lng', 'createdByUid', 'createdAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.chemistName is string && data.chemistName.size() <= 120
+        && data.city is string && data.city.size() <= 60
+        && data.hq is string && data.hq.size() <= 80
+        && data.beat is string && data.beat.size() <= 80
+        && data.repName is string && data.repName.size() <= 100
+        && data.auditedBrands is string && data.auditedBrands.size() <= 160
+        && data.spacilacShare is number && data.spacilacShare >= 0 && data.spacilacShare <= 100
+        && data.topCompetitor is string && data.topCompetitor.size() <= 100
+        && data.competitorShare is number && data.competitorShare >= 0 && data.competitorShare <= 100
+        && data.invoiceNo is string && data.invoiceNo.size() <= 40
+        && data.invoiceTotal is number && data.invoiceTotal >= 0 && data.invoiceTotal <= 5000000
+        && data.stockistMatchPct is number && data.stockistMatchPct >= 0 && data.stockistMatchPct <= 100
+        && data.stockistName is string && data.stockistName.size() <= 120
+        && data.verificationMethod in ['OCR Verified', 'Manual Log']
+        && data.auditDate is string && data.auditDate.size() <= 40
+        && data.lat is number && data.lat >= 6 && data.lat <= 38
+        && data.lng is number && data.lng >= 68 && data.lng <= 98
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    function isValidSampleBatch(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'brandName', 'packLabel', 'batchNo', 'received', 'dispensed', 'inHand', 'expiryDate', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'brandName', 'packLabel', 'batchNo', 'received', 'dispensed', 'inHand', 'expiryDate', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.brandName is string && data.brandName.size() <= 80
+        && data.packLabel is string && data.packLabel.size() <= 60
+        && data.batchNo is string && data.batchNo.size() <= 40
+        && data.received is int && data.received >= 0 && data.received <= 10000
+        && data.dispensed is int && data.dispensed >= 0 && data.dispensed <= 10000
+        && data.inHand is int && data.inHand >= 0 && data.inHand <= 10000
+        && data.expiryDate is string && data.expiryDate.size() <= 30
+        && data.status in ['In Stock', 'Low Stock', 'Refill Requested'];
+    }
+
+    function isValidExpenseClaim(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'repId', 'repName', 'hq', 'claimPeriod', 'expenseType', 'amount', 'gpsDistanceKm', 'gpsMatchPct', 'doctorsCalled', 'chemistsAudited', 'status', 'createdByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'repId', 'repName', 'hq', 'claimPeriod', 'expenseType', 'amount', 'gpsDistanceKm', 'gpsMatchPct', 'doctorsCalled', 'chemistsAudited', 'status', 'createdByUid', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.repId is string && data.repId.size() <= 64
+        && data.repName is string && data.repName.size() <= 100
+        && data.hq is string && data.hq.size() <= 80
+        && data.claimPeriod is string && data.claimPeriod.size() <= 60
+        && data.expenseType is string && data.expenseType.size() <= 100
+        && data.amount is number && data.amount >= 0 && data.amount <= 200000
+        && data.gpsDistanceKm is number && data.gpsDistanceKm >= 0 && data.gpsDistanceKm <= 5000
+        && data.gpsMatchPct is number && data.gpsMatchPct >= 0 && data.gpsMatchPct <= 100
+        && data.doctorsCalled is int && data.doctorsCalled >= 0 && data.doctorsCalled <= 500
+        && data.chemistsAudited is int && data.chemistsAudited >= 0 && data.chemistsAudited <= 200
+        && data.status in ['Pending', 'Approved', 'On Hold']
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    function isValidFieldAlert(data) {
+      return data.keys().hasAll(['id', 'workspaceId', 'title', 'message', 'targetHq', 'priority', 'sentByName', 'createdByUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'workspaceId', 'title', 'message', 'targetHq', 'priority', 'sentByName', 'createdByUid', 'createdAt'])
+        && isValidId(data.id)
+        && isValidWorkspace(data)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 400
+        && data.targetHq is string && data.targetHq.size() <= 80
+        && data.priority in ['Info', 'Urgent']
+        && data.sentByName is string && data.sentByName.size() <= 100
+        && data.createdByUid is string && data.createdByUid.size() <= 128;
+    }
+
+    // One-time demo seed sentinel
+    match /meta/{docId} {
+      allow get: if isVerified() && isValidId(docId);
+      allow create, update: if isVerified() && isValidId(docId)
+        && incoming().keys().hasAll(['seeded', 'workspaceId', 'updatedAt'])
+        && incoming().keys().hasOnly(['seeded', 'workspaceId', 'updatedAt'])
+        && incoming().seeded is bool
+        && isValidWorkspace(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Owner-isolated user profiles
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'territoryHq', 'division', 'employeeCode', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Field Reps Telemetry (Live India Map)
+    match /reps/{repId} {
+      allow get: if isVerified() && isValidId(repId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(repId)
+        && isValidFieldRep(incoming())
+        && incoming().id == repId
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(repId)
+        && isValidFieldRep(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lat', 'lng', 'callsCompleted', 'dwellMin', 'speedKmh', 'battery', 'lastCallDoctor', 'lastCallTime', 'monthlyAchievedL', 'fieldScore', 'updatedByUid', 'updatedAt']));
+      allow delete: if isAdmin() && isValidId(repId);
+    }
+
+    // Doctor Master CRM
+    match /doctors/{doctorId} {
+      allow get: if isVerified() && isValidId(doctorId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(doctorId)
+        && isValidDoctor(incoming())
+        && incoming().id == doctorId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(doctorId)
+        && isValidDoctor(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['monthlyCallsDone', 'annualPacksDispensed', 'lastVisitDate', 'daysIdle', 'riskLevel', 'lastCallNote', 'competitorThreat', 'updatedAt']));
+      allow delete: if isAdmin() && isValidId(doctorId);
+    }
+
+    // Daily Call Reports (DCRs)
+    match /dcrs/{dcrId} {
+      allow get: if isVerified() && isValidId(dcrId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(dcrId)
+        && isValidDcr(incoming())
+        && incoming().id == dcrId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(dcrId)
+        && isValidDcr(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          existing().status == 'Pending' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'managerNote', 'updatedAt'])
+        ));
+      allow delete: if isAdmin() && isValidId(dcrId);
+    }
+
+    // UCPMP Compliance Audit Logs (Append-Only)
+    match /complianceLogs/{logId} {
+      allow get: if isVerified() && isValidId(logId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(logId)
+        && isValidComplianceLog(incoming())
+        && incoming().id == logId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Tour Plans & Deviation Requests
+    match /tourPlans/{planId} {
+      allow get: if isVerified() && isValidId(planId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(planId)
+        && isValidTourPlan(incoming())
+        && incoming().id == planId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(planId)
+        && isValidTourPlan(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']));
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    // Chemist RCPA Audits & OCR Bills
+    match /rcpaAudits/{auditId} {
+      allow get: if isVerified() && isValidId(auditId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(auditId)
+        && isValidRcpaAudit(incoming())
+        && incoming().id == auditId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin() && isValidId(auditId);
+    }
+
+    // Sample Inventory Batches
+    match /sampleInventory/{skuId} {
+      allow get: if isVerified() && isValidId(skuId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(skuId)
+        && isValidSampleBatch(incoming())
+        && incoming().id == skuId
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(skuId)
+        && isValidSampleBatch(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['dispensed', 'inHand', 'received', 'status', 'updatedAt']));
+      allow delete: if isAdmin() && isValidId(skuId);
+    }
+
+    // Field Expense & TA Claims
+    match /expenses/{expenseId} {
+      allow get: if isVerified() && isValidId(expenseId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(expenseId)
+        && isValidExpenseClaim(incoming())
+        && incoming().id == expenseId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(expenseId)
+        && isValidExpenseClaim(incoming())
+        && incoming().id == existing().id
+        && incoming().workspaceId == existing().workspaceId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          existing().status == 'Pending' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        ));
+      allow delete: if isAdmin() && isValidId(expenseId);
+    }
+
+    // Real-Time Broadcast Field Alerts
+    match /fieldAlerts/{alertId} {
+      allow get: if isVerified() && isValidId(alertId) && isValidWorkspace(existing());
+      allow list: if isVerified() && isValidWorkspace(existing());
+      allow create: if isVerified() && isValidId(alertId)
+        && isValidFieldAlert(incoming())
+        && incoming().id == alertId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin() && isValidId(alertId);
+    }
+  }
+}

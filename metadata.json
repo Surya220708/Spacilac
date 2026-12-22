@@ -1,0 +1,6 @@
+{
+  "name": "Spacilac Frontline",
+  "description": "Enterprise Pharma Sales Force Automation, UCPMP compliance guardrails, Voice-to-DCR, Bill OCR, and live pan-India field force tracking platform for Spacilac Healthcare Ltd.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

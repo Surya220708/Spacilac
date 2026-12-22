@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated team member role and territory scope without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["RM", "ASM", "MR"] },
+        "territoryHq": { "type": "string", "maxLength": 80 },
+        "division": { "type": "string", "maxLength": 80 },
+        "employeeCode": { "type": "string", "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "territoryHq", "division", "workspaceId", "createdAt", "updatedAt"]
+    },
+    "FieldRep": {
+      "title": "FieldRep",
+      "description": "Real-time field representative telemetry and target record across India.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["MR", "ASM"] },
+        "hq": { "type": "string", "maxLength": 80 },
+        "zone": { "type": "string", "enum": ["Northeast", "West", "North", "South", "East"] },
+        "beat": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["In Call", "On Field", "In Transit", "Break", "On Leave"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "callsCompleted": { "type": "integer" },
+        "callsTarget": { "type": "integer" },
+        "dwellMin": { "type": "integer" },
+        "speedKmh": { "type": "number" },
+        "battery": { "type": "integer" },
+        "gpsVerified": { "type": "boolean" },
+        "mockGpsAlert": { "type": "boolean" },
+        "lastCallDoctor": { "type": "string", "maxLength": 100 },
+        "lastCallTime": { "type": "string", "maxLength": 40 },
+        "monthlyTargetL": { "type": "number" },
+        "monthlyAchievedL": { "type": "number" },
+        "fieldScore": { "type": "number" },
+        "tier": { "type": "string", "enum": ["Gold Elite", "Gold Tier", "Silver Tier", "Bronze Tier"] },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "name", "role", "hq", "zone", "beat", "status", "lat", "lng", "callsCompleted", "callsTarget", "dwellMin", "speedKmh", "battery", "gpsVerified", "mockGpsAlert", "lastCallDoctor", "lastCallTime", "monthlyTargetL", "monthlyAchievedL", "fieldScore", "tier", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Physician CRM record with UCPMP 12-pack annual cap and churn risk state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "name": { "type": "string", "maxLength": 100 },
+        "specialty": { "type": "string", "maxLength": 60 },
+        "clinic": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 60 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "beat": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Core A+", "Core A", "Non-Core"] },
+        "focusBrand": { "type": "string", "maxLength": 60 },
+        "monthlyCallsDone": { "type": "integer" },
+        "monthlyCallsTarget": { "type": "integer" },
+        "annualPacksDispensed": { "type": "integer" },
+        "annualQuota": { "type": "integer" },
+        "lastVisitDate": { "type": "string", "maxLength": 40 },
+        "daysIdle": { "type": "integer" },
+        "riskLevel": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "competitorThreat": { "type": "string", "maxLength": 120 },
+        "lastCallNote": { "type": "string", "maxLength": 400 },
+        "keyTalkingPoints": { "type": "string", "maxLength": 400 },
+        "assignedRepId": { "type": "string", "maxLength": 64 },
+        "assignedRepName": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "name", "specialty", "clinic", "city", "hq", "beat", "category", "focusBrand", "monthlyCallsDone", "monthlyCallsTarget", "annualPacksDispensed", "annualQuota", "lastVisitDate", "daysIdle", "riskLevel", "competitorThreat", "lastCallNote", "keyTalkingPoints", "assignedRepId", "assignedRepName", "lat", "lng", "updatedAt"]
+    },
+    "DcrReport": {
+      "title": "DcrReport",
+      "description": "Daily Call Report logged by Medical Representatives and reviewed by Managers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "repId": { "type": "string", "maxLength": 64 },
+        "repName": { "type": "string", "maxLength": 100 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "beat": { "type": "string", "maxLength": 100 },
+        "doctorId": { "type": "string", "maxLength": 64 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "clinic": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 60 },
+        "brandsDetailed": { "type": "array" },
+        "samplesDispensed": { "type": "integer" },
+        "sampleBrand": { "type": "string", "maxLength": 60 },
+        "transcript": { "type": "string", "maxLength": 1000 },
+        "language": { "type": "string", "enum": ["English / Hinglish", "Hindi", "Assamese"] },
+        "dwellMin": { "type": "integer" },
+        "gpsVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Query"] },
+        "followUpNote": { "type": "string", "maxLength": 240 },
+        "followUpDate": { "type": "string", "maxLength": 40 },
+        "managerNote": { "type": "string", "maxLength": 240 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "repId", "repName", "hq", "beat", "doctorId", "doctorName", "clinic", "specialty", "brandsDetailed", "samplesDispensed", "sampleBrand", "transcript", "language", "dwellMin", "gpsVerified", "status", "followUpNote", "followUpDate", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ComplianceLog": {
+      "title": "ComplianceLog",
+      "description": "UCPMP guardrail intercept, warning, and consent-sharing audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "type": { "type": "string", "enum": ["Hard-Stop Intercept", "Warning", "Consent Share", "Audit Export", "Joint Visit Scheduled"] },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "repName": { "type": "string", "maxLength": 100 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "attemptedPacks": { "type": "integer" },
+        "currentPacks": { "type": "integer" },
+        "message": { "type": "string", "maxLength": 400 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "type", "doctorName", "brand", "repName", "hq", "attemptedPacks", "currentPacks", "message", "createdByUid", "createdAt"]
+    },
+    "TourPlan": {
+      "title": "TourPlan",
+      "description": "Monthly beat plans and same-day deviation approval requests.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "repId": { "type": "string", "maxLength": 64 },
+        "repName": { "type": "string", "maxLength": 100 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "dateRange": { "type": "string", "maxLength": 60 },
+        "beat": { "type": "string", "maxLength": 120 },
+        "travelClass": { "type": "string", "enum": ["HQ Allowance", "Ex-HQ Allowance", "Outstation Allowance"] },
+        "type": { "type": "string", "enum": ["Monthly Plan", "Deviation Request"] },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Revision Requested"] },
+        "distanceKm": { "type": "number" },
+        "estimatedExpense": { "type": "number" },
+        "doctorsPlanned": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "repId", "repName", "hq", "dateRange", "beat", "travelClass", "type", "status", "distanceKm", "estimatedExpense", "doctorsPlanned", "notes", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "RcpaAudit": {
+      "title": "RcpaAudit",
+      "description": "Chemist retail prescription share audit and OCR-verified invoice record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "chemistName": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 60 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "beat": { "type": "string", "maxLength": 80 },
+        "repName": { "type": "string", "maxLength": 100 },
+        "auditedBrands": { "type": "string", "maxLength": 160 },
+        "spacilacShare": { "type": "number" },
+        "topCompetitor": { "type": "string", "maxLength": 100 },
+        "competitorShare": { "type": "number" },
+        "invoiceNo": { "type": "string", "maxLength": 40 },
+        "invoiceTotal": { "type": "number" },
+        "stockistMatchPct": { "type": "number" },
+        "stockistName": { "type": "string", "maxLength": 120 },
+        "verificationMethod": { "type": "string", "enum": ["OCR Verified", "Manual Log"] },
+        "auditDate": { "type": "string", "maxLength": 40 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "chemistName", "city", "hq", "beat", "repName", "auditedBrands", "spacilacShare", "topCompetitor", "competitorShare", "invoiceNo", "invoiceTotal", "stockistMatchPct", "stockistName", "verificationMethod", "auditDate", "lat", "lng", "createdByUid", "createdAt"]
+    },
+    "SampleBatch": {
+      "title": "SampleBatch",
+      "description": "Batch-tracked physician sample inventory carried in field rep bag.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "brandName": { "type": "string", "maxLength": 80 },
+        "packLabel": { "type": "string", "maxLength": 60 },
+        "batchNo": { "type": "string", "maxLength": 40 },
+        "received": { "type": "integer" },
+        "dispensed": { "type": "integer" },
+        "inHand": { "type": "integer" },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["In Stock", "Low Stock", "Refill Requested"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "brandName", "packLabel", "batchNo", "received", "dispensed", "inHand", "expiryDate", "status", "updatedAt"]
+    },
+    "ExpenseClaim": {
+      "title": "ExpenseClaim",
+      "description": "GPS-audited field expense and travel allowance claim.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "repId": { "type": "string", "maxLength": 64 },
+        "repName": { "type": "string", "maxLength": 100 },
+        "hq": { "type": "string", "maxLength": 80 },
+        "claimPeriod": { "type": "string", "maxLength": 60 },
+        "expenseType": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "gpsDistanceKm": { "type": "number" },
+        "gpsMatchPct": { "type": "number" },
+        "doctorsCalled": { "type": "integer" },
+        "chemistsAudited": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "On Hold"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "repId", "repName", "hq", "claimPeriod", "expenseType", "amount", "gpsDistanceKm", "gpsMatchPct", "doctorsCalled", "chemistsAudited", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "FieldAlert": {
+      "title": "FieldAlert",
+      "description": "Real-time broadcast alert sent by Regional Managers to field representatives.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "enum": ["spacilac-in"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 400 },
+        "targetHq": { "type": "string", "maxLength": 80 },
+        "priority": { "type": "string", "enum": ["Info", "Urgent"] },
+        "sentByName": { "type": "string", "maxLength": 100 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "title", "message", "targetHq", "priority", "sentByName", "createdByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped user profile for role and territory preferences."
+    },
+    "/reps/{repId}": {
+      "schema": { "$ref": "#/entities/FieldRep" },
+      "description": "Pan-India field representative telemetry markers and target metrics."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Doctor CRM directory with UCPMP 12-pack sample caps and churn risk status."
+    },
+    "/dcrs/{dcrId}": {
+      "schema": { "$ref": "#/entities/DcrReport" },
+      "description": "Daily Call Reports logged by MRs and reviewed by Regional Managers."
+    },
+    "/complianceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ComplianceLog" },
+      "description": "Immutable UCPMP compliance intercept and audit trail entries."
+    },
+    "/tourPlans/{planId}": {
+      "schema": { "$ref": "#/entities/TourPlan" },
+      "description": "Monthly tour plans and deviation requests."
+    },
+    "/rcpaAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/RcpaAudit" },
+      "description": "Chemist RCPA audits and OCR-verified invoice ledger."
+    },
+    "/sampleInventory/{skuId}": {
+      "schema": { "$ref": "#/entities/SampleBatch" },
+      "description": "Batch-tracked physician sample bag inventory."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseClaim" },
+      "description": "Field expense claims and GPS distance audit status."
+    },
+    "/fieldAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/FieldAlert" },
+      "description": "Broadcast alerts sent across territories in real time."
+    }
+  }
+}
